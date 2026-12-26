@@ -1,18 +1,20 @@
 {
-  "name": "simpleTableJS",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "training-diary",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test server/*.test.mjs",
+    "user:add": "node server/add-user.mjs"
   },
-  "keywords": [],
-  "author": "xaylpq",
-  "license": "ISC",
   "devDependencies": {
-    "webpack": "^4.44.0",
-    "webpack-cli": "^3.3.12"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "dependencies": {
+    "gpt-tokenizer": "^4.1.2",
+    "ipaddr.js": "^2.5.0"
   }
 }

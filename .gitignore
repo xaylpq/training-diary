@@ -1,1 +1,10 @@
-/node_modules/
+node_modules/
+dist/
+.env*
+
+*.xlsx
+
+.private/
+*.sqlite*
+__pycache__/
+!.env.example

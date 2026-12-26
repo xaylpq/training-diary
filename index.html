@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Дневник тренировок</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg width="48" height="32" viewBox="0 0 48 32" aria-hidden="true">
+          <path
+            d="M0 17H12L18 4L26 28L32 12L36 17H48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          /></svg
+        >Мой дневник
+      </header>
+      <p role="alert"></p>
+      <form id="auth" hidden>
+        <h2>Вход в дневник</h2>
+        <label
+          >Логин<input
+            name="login"
+            required
+            autocomplete="username"
+            maxlength="64"
+        /></label>
+        <label
+          >Пароль<input
+            name="password"
+            type="password"
+            required
+            minlength="10"
+            maxlength="256"
+            placeholder="Минимум 10 символов"
+            autocomplete="current-password"
+        /></label>
+        <button>Войти</button>
+      </form>
+      <div id="app" hidden>
+        <nav></nav>
+        <div id="view"></div>
+      </div>
+    </main>
+  </body>
+</html>
