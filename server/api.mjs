@@ -2,7 +2,6 @@ import { usage } from './context.mjs'
 import { manage } from './memory.mjs'
 import { session, login, logout } from './auth.mjs'
 import { open, update, history } from './diary.mjs'
-
 import { chat, settings } from './provider.mjs'
 
 export function api(env) {
@@ -71,7 +70,16 @@ export function api(env) {
         return reply(200)
       }
       db = open(user)
-      if (action === 'chat') await chat(db, user, body, env.AI_LOCAL_BASE)
+      if (action === 'chat') {
+        const progress = req.headers.accept === 'application/x-ndjson'
+          ? (status) => {
+              if (!res.headersSent) res.setHeader('Content-Type', 'application/x-ndjson')
+              res.write(JSON.stringify({ status }) + '\n')
+            }
+          : undefined
+        await chat(db, user, body, env.AI_LOCAL_BASE, progress)
+        if (res.headersSent) return res.end('{"done":true}\n')
+      }
       else if (
         [
           'remember',
@@ -92,6 +100,10 @@ export function api(env) {
       else return reply(404)
       reply(200)
     } catch (e) {
+      if (res.headersSent) {
+        const error = e.status ? e.message : 'Не удалось завершить запрос.'
+        return res.end(JSON.stringify({ error }) + '\n')
+      }
       reply(e.status || 400, {
         error: e.status
           ? e.message

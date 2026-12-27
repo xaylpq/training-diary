@@ -6,5 +6,27 @@ dist/
 
 .private/
 *.sqlite*
+*.db
+*.db-*
+*.db3*
+*.sqlitedb*
+*.dpapi
+*.pfx
+*.p12
+*.bak
+*.dump
+*.csv
+*.xls
+*.zip
+*.tgz
+!vendor/xaylpq-ui-kit-0.1.1.tgz
+backups/
+screenshots/
+.secrets/
+id_rsa
+id_ed25519
+*.key
+*.pem
+*.log
 __pycache__/
 !.env.example

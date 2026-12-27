@@ -16,8 +16,12 @@ export function conversation(db) {
     .prepare('SELECT * FROM threads WHERE id=?')
     .get(assistant.active)
   const messages = db
-    .prepare('SELECT role,content FROM messages WHERE thread=? ORDER BY id')
+    .prepare(`SELECT role,content,calls FROM messages m
+      LEFT JOIN tool_logs l ON l.message=m.id WHERE thread=? ORDER BY m.id`)
     .all(thread.id)
+    .map(({ role,content,calls }) => calls
+      ? { role,content,calls: JSON.parse(calls) }
+      : { role,content })
   const suggestions = db
     .prepare(
       `SELECT s.* FROM suggestions s JOIN messages m ON m.id=s.message

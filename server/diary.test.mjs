@@ -8,8 +8,7 @@ import { randomUUID } from 'node:crypto'
 test('private accounts, persistent credentials and read-only agent', async (t) => {
   const dir = mkdtempSync(tmpdir() + '/diary-test-')
   process.env.DIARY_DIR = dir
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
-  const { createAccount, login, session } = await import('./auth.mjs')
+  const { createAccount, login, session, closeAccounts } = await import('./auth.mjs')
   const { open, update, history } = await import('./diary.mjs')
   const { settings, chat } = await import('./provider.mjs')
   async function register(name, owner) {
@@ -32,6 +31,8 @@ test('private accounts, persistent credentials and read-only agent', async (t) =
   t.after(() => {
     db.close()
     second.close()
+    closeAccounts()
+    rmSync(dir, { recursive: true, force: true })
   })
   for (let i = 1; i <= 8; i++)
     update(db, 'save', {

@@ -3,18 +3,33 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "dev": "vite --configLoader native",
+    "build": "tsc --noEmit && vite build --configLoader native",
+    "preview": "vite preview --configLoader native",
     "test": "node --test server/*.test.mjs",
-    "user:add": "node server/add-user.mjs"
+    "user:add": "node server/add-user.mjs",
+    "start": "node server/start.mjs"
   },
   "devDependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@fontsource-variable/roboto-mono": "^6.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@xaylpq/ui-kit": "file:vendor/xaylpq-ui-kit-0.1.1.tgz",
+    "antd": "^6.7.5",
+    "dompurify": "^3.5.2",
+    "lucide-react": "^1.96.0",
+    "marked": "^18.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
   "dependencies": {
     "gpt-tokenizer": "^4.1.2",
     "ipaddr.js": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=24.2"
   }
 }

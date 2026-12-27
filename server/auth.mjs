@@ -6,6 +6,9 @@ import { promisify } from 'node:util'
 export const dir = process.env.DIARY_DIR || '.private'
 mkdirSync(dir, { recursive: true, mode: 0o700 })
 const db = new DatabaseSync(dir + '/accounts.sqlite')
+export function closeAccounts() {
+  db.close()
+}
 db.exec(`
  CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, login TEXT UNIQUE, salt TEXT, hash BLOB);
  CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, account TEXT, expires INTEGER);

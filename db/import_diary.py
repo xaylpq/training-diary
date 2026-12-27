@@ -1,5 +1,6 @@
 """Transactional import of the FitnessOnline reconstruction v5 workbook."""
 import datetime as dt
+from contextlib import closing
 import sqlite3
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ def load(path, target):
     book = openpyxl.load_workbook(path, data_only=True)
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     db = sqlite3.connect(target)
-    db.executescript((ROOT / 'db/schema.sql').read_text())
+    db.executescript((ROOT / 'db/schema.sql').read_text(encoding='utf-8'))
     counts = {}
 
     def insert(table, row):
@@ -36,7 +37,7 @@ def load(path, target):
         for cells in book[name].iter_rows(min_row=2):
             yield tuple(map(value, cells))
 
-    with db:
+    with closing(db), db:
         # Only replace the workbook snapshot. Manual sessions have no source.
         db.execute('DELETE FROM sets WHERE workout_id IN (SELECT id FROM workouts WHERE source IS NOT NULL)')
         db.execute('DELETE FROM workouts WHERE source IS NOT NULL')
@@ -82,7 +83,6 @@ def load(path, target):
                     checks['Тоннаж в подходах, кг'])
         if len(dates) != checks['Уникальные тренировки'] or totals != expected:
             raise ValueError(f'Неполная история v5 {len(dates)}, {totals}')
-    db.close()
     print(counts, totals)
 
 

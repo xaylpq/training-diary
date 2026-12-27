@@ -15,6 +15,7 @@ with tempfile.TemporaryDirectory() as folder:
         conn.execute("INSERT INTO workouts(id,date,title) VALUES('manual','2026-01-01','Test')")
     load(sys.argv[1], db)
     checks = dict(conn.execute("SELECT label, result FROM checks"))
+    assert conn.execute("SELECT title FROM threads WHERE id=1").fetchone() == ('Первый диалог',)
     assert conn.execute("SELECT count(*) FROM workouts").fetchone()[0] == checks["Уникальные тренировки"] + 1
     assert conn.execute("SELECT count(*) FROM exercises WHERE alias_of IS NULL").fetchone()[0] == checks["Уникальные силовые упражнения"]
     assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
@@ -31,4 +32,5 @@ with tempfile.TemporaryDirectory() as folder:
     else:
         raise AssertionError('Expected mismatch')
     assert list(conn.iterdump()) == before
+    conn.close()
     print('PASS')

@@ -114,7 +114,7 @@ async function send(base, allowed, secret, payload) {
     req.end(JSON.stringify(payload))
   })
 }
-export async function chat(db, user, body, allowed) {
+export async function chat(db, user, body, allowed, progress) {
   const p = db.prepare('SELECT * FROM provider').get()
   check(p, 'Настройте подключение в разделе «Модель»')
   check(
@@ -156,5 +156,5 @@ export async function chat(db, user, body, allowed) {
         'Нет ответа. Проверьте URL, ключ, модель и размер контекста.',
       )
     }
-  })
+  }, progress)
 }

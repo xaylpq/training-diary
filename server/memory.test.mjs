@@ -10,7 +10,11 @@ process.env.DIARY_DIR = dir
 const { open, history, update } = await import('./diary.mjs')
 const { manage, conversation, state } = await import('./memory.mjs')
 const { usage, runChat } = await import('./context.mjs')
-test.after(() => rmSync(dir, { recursive: true, force: true }))
+const { closeAccounts } = await import('./auth.mjs')
+test.after(() => {
+  closeAccounts()
+  rmSync(dir, { recursive: true, force: true })
+})
 const user = { id: 'owner', login: 'test' }
 function current(db) {
   const { thread, assistant } = conversation(db)
@@ -26,6 +30,99 @@ function act(db, action, values = {}) {
 function ask(db, fn, values = {}) {
   return runChat(db, user, { ...current(db), prompt: 'Вопрос', ...values }, fn)
 }
+
+test('a late reply stays in the original thread, never in the current or deleted thread', async t => {
+  const db = open({ id: 'background' })
+  t.after(() => db.close())
+  await ask(db, async () => {
+    act(db,'newThread')
+    return {content: '{"answer":"Ответ","memory":"Предложение"}'}
+  })
+  assert.equal(conversation(db).messages.length,0)
+  assert.equal(conversation(db).suggestions.length,0)
+  act(db,'switchThread',{target:1})
+  assert.equal(conversation(db).messages.length,2)
+  assert.equal(conversation(db).suggestions.length,1)
+  assert.equal(state(db).memory,'')
+  await assert.rejects(ask(db, async () => {
+    act(db,'deleteThread',{confirmed:true})
+    return {content:'Поздний ответ'}
+  }))
+  assert.equal(conversation(db).messages.length,0)
+})
+
+test('coach analytics use completed sessions, exact totals and assistance', async (t) => {
+  const db = open({ id: 'stats' })
+  t.after(() => db.close())
+  update(db, 'exercise', { name: 'Test', muscle: 'Back' })
+  for (const n of [1, 2, 3]) {
+    update(db, 'save', {
+      date: '2025-01-0' + n, title: 'Session', rest_s: 90, planned: n === 3,
+      sets: [
+        { exercise_id: 1, weight_type: 'Вес одной гантели', weight: n + 0.25, reps: 3 },
+        { exercise_id: 1, weight_type: 'Противовес', weight: 20 - n, reps: 6 },
+      ],
+    })
+  }
+  const before = history(db).workouts
+  const [, second, first] = before
+  const stages = []
+  async function query(args) {
+    let result
+    await runChat(db, user, { ...current(db), prompt: 'test' }, async messages => {
+      if (messages.at(-1).content === 'test')
+        return { content: JSON.stringify({ read_diary: args }) }
+      const data = messages.findLast(m => m.content?.startsWith('Данные read_diary: '))
+      result = JSON.parse(data.content.slice('Данные read_diary: '.length))
+      return { content: 'Проверено' }
+    }, stage => stages.push(stage))
+    return result
+  }
+  const detail = (await query({ workout_id: first.id })).workouts[0]
+  assert.equal(detail.average_rest_seconds, 90)
+  assert.equal(detail.exerciseTotals[0].kg, 7.5)
+  assert.equal(detail.exerciseTotals[1].kg, null)
+  assert.match(detail.sets[1].loadRule, /уменьшает/)
+  const pair = { mode: 'compare', workout_id: first.id, compare_id: second.id }
+  const compared = await query(pair)
+  assert.equal(compared.secondMinusFirst.kg, 6)
+  assert.equal(compared.tables[0].rows[2][4], 80)
+  assert.ok(stages.includes('Сравниваю тренировки'))
+  await assert.rejects(query({ ...pair, compare_id: before[0].id }))
+  const records = (await query({ mode: 'records' })).rows
+  assert.equal(records.length, 2)
+  assert.ok(records.some(row => row.assistance === 18))
+  assert.ok(records.some(row => row.weight === 2.25))
+  const trend = await query({ mode: 'trend', exercise_id: 1, to: first.date })
+  assert.equal(trend.rows.length, 2)
+  assert.equal(trend.summary.kg, 7.5)
+  const all = await query({ mode: 'trend', exercise_id: 1 })
+  assert.equal(all.tables[0].rows.at(-1)[5], 21)
+  assert.equal(all.changes.length, 2)
+  const muscles = await query({ mode: 'muscles' })
+  const single = await query({ mode: 'muscles', workout_id: first.id })
+  assert.equal(single.summary.kg, 7.5)
+  assert.equal(muscles.tables[0].rows[0][6], 100)
+  assert.deepEqual(muscles.rows,
+    [{ muscle: 'Back', sets: 4, reps: 18, kg: 21 }])
+  let step = 0
+  await ask(db, async () => ({content: [
+    '{"read_diary":{"mode":"muscles"}}', 'Ошибка 999', 'Основная нагрузка на спину.',
+  ][step++]}))
+  const last = conversation(db).messages.at(-1)
+  assert.equal(last.content, 'Основная нагрузка на спину.')
+  assert.equal(last.calls[0].result.summary.kg, 21)
+  let attempt = 0
+  await ask(db, async () => ({content: [
+    '{"read_diary":{"exercise_id":1"},"read_diary":{}}',
+    '{"read_diary":[{"mode":"records","exercise_id":1},{"mode":"muscles"}]}',
+    'Результаты готовы.',
+  ][attempt++]}))
+  assert.equal(conversation(db).messages.at(-1).calls.length, 2)
+  act(db,'newThread')
+  assert.equal(conversation(db).messages.length, 0)
+  assert.deepEqual(history(db).workouts, before)
+})
 
 test('migrates messages once, scopes summary, rename and deletion to one thread', async () => {
   const legacy = new DatabaseSync(join(dir, 'owner.sqlite'))
@@ -162,5 +259,32 @@ test('read-only tool returns historical data outside recent snapshot, blocks wri
     ask(db, async () => ({ tool_calls: [{ function: { name: 'delete' } }] })),
   )
   assert.equal(history(db).workouts.length, 12)
+  const xml = `<tool_call>
+<function=read_diary>
+<parameter=from>
+2026-02-28
+</parameter>
+<parameter=to>
+2026-03-01
+</parameter>
+<parameter=offset>
+0
+</parameter>
+</function>
+</tool_call>`
+  await ask(db, async (messages) => {
+    assert.match(messages[0].content, /"firstCompletedWorkout":\{[^}]*2026-03-01/)
+    if (messages.at(-1).content === 'Вопрос') return { content: xml }
+    assert.match(messages.at(-1).content, /^Данные read_diary: .*detail-1!/)
+    assert.doesNotMatch(messages.at(-1).content, /detail-2!/)
+    return { content: 'Проверено' }
+  })
+  const saved = conversation(db).messages
+  assert.equal(saved.at(-1).content, 'Проверено')
+  assert.ok(!saved.some((m) => m.content.includes('<tool_call>')))
+  for (const invalid of [xml.replace('read_diary', 'delete'), xml.replace('offset', 'unknown'), xml.slice(0, -1)]) {
+    await assert.rejects(ask(db, async () => ({ content: invalid })), /некорректный вызов/)
+  }
+  assert.deepEqual(conversation(db).messages, saved)
   db.close()
 })

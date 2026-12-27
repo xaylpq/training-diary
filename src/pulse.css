@@ -1,0 +1,596 @@
+/* Training, analytics, exercise catalogue and editor */
+.dashboard,
+.rhythm,
+.columns,
+.insights,
+.sessions,
+.schedule,
+.catalog,
+.set-rows,
+.workout-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  align-content: start;
+}
+.heading,
+.chart-head,
+.week-header,
+.week-header h2,
+.session-foot,
+.session-info > span,
+.arrows,
+.axis,
+.log-heading,
+.catalog-filter,
+.lift-line,
+.set-controls,
+.progress-card > div,
+.overview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.heading {
+  margin-block: 8px;
+}
+.heading button,
+.arrows button,
+.session-foot button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.rhythm .schedule {
+  grid-row: 1;
+}
+.schedule button {
+  background: none;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px;
+  line-height: 1.55;
+}
+.schedule button > svg {
+  flex: none;
+  color: var(--accent);
+  width: 20px;
+}
+.schedule button > svg:last-child {
+  margin-left: auto;
+}
+.schedule button.next {
+  order: -1;
+  background: var(--tint);
+  padding: 14px;
+  font-size: 16px;
+}
+.next small:first-child,
+.week-header b,
+.session-foot b,
+.progress-card b,
+.distribution b {
+  color: var(--accent);
+}
+.schedule-note {
+  margin-top: 3px;
+}
+.week-header h2,
+.week-header b {
+  font-size: 13px;
+}
+.trail {
+  display: block;
+  width: 100%;
+  height: 68px;
+  margin-block: 10px;
+  border-radius: 10px;
+}
+.week-days,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.week-days button,
+.days button {
+  padding: 3px 0;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.week-days button:disabled,
+.days button:disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 0.85;
+}
+.week-days svg {
+  width: 14px;
+  height: 14px;
+}
+.week-days span {
+  font-size: 11px;
+}
+.overview-bar {
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.segments,
+.metrics button {
+  background: var(--widget);
+  backdrop-filter: var(--widget-filter);
+}
+.segments {
+  display: flex;
+  padding: 3px;
+  border-radius: 14px;
+  width: min(100%, 440px);
+}
+.segments button {
+  flex: 1;
+  background: none;
+  padding: 6px 1px;
+}
+.segments button:last-child {
+  flex-grow: 1.45;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.metrics button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  align-content: start;
+  padding: 12px;
+  border-radius: var(--radius);
+  border-color: var(--line);
+}
+.metrics button[aria-pressed='true'] {
+  background: color-mix(
+    in srgb,
+    var(--tint) var(--widget-opacity),
+    transparent
+  );
+  border-color: var(--accent);
+}
+.metrics b,
+.reading b,
+.reading strong {
+  font-size: clamp(17px, 4vw, 25px);
+  letter-spacing: -0.05em;
+}
+.metrics button > span:first-child,
+.tele-bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.metrics svg {
+  width: 16px;
+  flex: none;
+}
+.tele-bars {
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  color: var(--muted);
+}
+.tele-bars i {
+  flex: 1;
+  background: currentColor;
+  border-radius: 2px;
+}
+[aria-pressed='true'] .tele-bars,
+.reading b,
+.plot {
+  color: var(--accent);
+}
+.chart-head h2 {
+  font-size: 16px;
+}
+.chart-head svg {
+  width: 18px;
+}
+.chart-head button {
+  padding: 6px;
+}
+.chart-head .filter {
+  flex: 1;
+  max-width: 60%;
+}
+.arrows {
+  gap: 4px;
+}
+.chart-head h2,
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reading {
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.reading span:first-child {
+  width: 100%;
+  color: var(--text);
+}
+.chart-head .filter {
+  position: relative;
+}
+.filter > svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.filter select {
+  padding-left: 30px;
+  font-size: 13px;
+  margin: 0;
+}
+.reading,
+.axis,
+.distribution > div,
+.progress-card > div {
+  margin-top: 12px;
+}
+.plot {
+  position: relative;
+  margin: 16px 5px 0;
+  height: 150px;
+}
+.plot svg,
+.plot input {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.plot i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  border-radius: 50%;
+}
+.plot input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+}
+.plot:focus-within {
+  outline: 2px solid var(--focus);
+}
+.axis {
+  font-size: 11px;
+  color: var(--muted);
+}
+.distribution > div {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.progress-card b {
+  white-space: nowrap;
+}
+.calendar:not(.expanded) {
+  display: none;
+}
+.days {
+  margin-top: 10px;
+}
+.session-head {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 48px minmax(0, 1fr) 22px;
+  gap: 10px;
+  text-align: left;
+  padding: 0;
+  background: none;
+}
+.date {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 6px;
+  color: var(--accent);
+  font-size: 18px;
+}
+.date em {
+  font-size: 12px;
+  font-style: normal;
+}
+.session-info > span {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.session-info svg {
+  width: 14px;
+  height: 14px;
+}
+.session-foot {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 8px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.session-body,
+.set-list {
+  margin-top: 12px;
+}
+.plan-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.plan-hero h2,
+.plan-hero p,
+.plan-hero button,
+.plan-edit {
+  margin-top: 10px;
+}
+.plan-hero button {
+  margin-right: 8px;
+  min-height: 44px;
+}
+.plan-count {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  color: var(--accent);
+}
+.plan-count strong {
+  font-size: 30px;
+}
+.library-tools {
+  display: grid;
+  gap: 8px;
+}
+.catalog > details {
+  padding-block: 6px;
+}
+.catalog > details[open] {
+  border-color: var(--accent);
+}
+.catalog summary,
+.set-rows summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+.catalog summary::after,
+.set-rows summary::after {
+  content: '⌄';
+  color: var(--muted);
+  flex: none;
+}
+.catalog details[open] > summary::after,
+.set-rows details[open] > summary::after {
+  content: '⌃';
+}
+.catalog > details > summary > span {
+  flex: 1;
+}
+.catalog time {
+  font-size: 12px;
+  color: var(--muted);
+}
+.exercise-log {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+}
+.log-heading {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.log-heading h3 {
+  margin-right: auto;
+}
+.exercise-log details {
+  margin-top: 8px;
+  padding: 4px 10px;
+  background: var(--input);
+  border-radius: var(--control);
+  font-size: 12px;
+}
+.lift-line {
+  border-top: 1px solid var(--line);
+  padding-block: 9px;
+}
+.editor form {
+  align-items: start;
+}
+.editor form details {
+  border-block-start: 1px solid var(--line);
+}
+.set-controls {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding-block: 6px;
+  z-index: var(--sticky);
+}
+.set-controls h3 {
+  font-size: 13px;
+}
+.set-controls label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.set-controls select {
+  width: auto;
+  margin: 0;
+  font-size: 14px;
+}
+.set-rows > details {
+  background: var(--input);
+  border-radius: var(--control);
+  padding-inline: 10px;
+  scroll-margin-block: 68px 90px;
+}
+.set-rows > details[open] {
+  outline: 1px solid var(--accent);
+}
+.set-rows > details[data-checked] summary small::before {
+  content: '✓ ';
+  color: var(--success);
+}
+.set-rows summary {
+  font-size: 13px;
+}
+.set-rows summary b {
+  flex: 1;
+}
+.set-rows summary span {
+  color: var(--accent);
+  font-size: 12px;
+  max-width: 42%;
+}
+.editor > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cancel-workout {
+  font-size: 14px;
+}
+.set-options summary {
+  color: var(--muted);
+  font-size: 12px;
+}
+.set-options label {
+  grid-column: 1/-1;
+}
+.workout-form fieldset {
+  margin: 0;
+  padding: 4px 0 12px;
+  border: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workout-form fieldset > :not(button),
+.next-set {
+  grid-column: 1/-1;
+}
+.stepper {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.stepper button {
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--accent);
+  font-size: 22px;
+}
+.stepper label {
+  flex: 1;
+  text-align: center;
+}
+.stepper input {
+  text-align: center;
+  height: 48px;
+  font-size: 20px;
+  font-weight: 600;
+  appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.workout-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  padding: 8px 0 calc(8px + var(--safe));
+  z-index: var(--sticky);
+}
+.workout-actions button {
+  min-height: 48px;
+  font-size: 13px;
+}
+.workout-form :is(input, textarea, select, button) {
+  scroll-margin-block: 90px;
+}
+@media (max-width: 1023px) {
+  body:has(.workout-form) nav {
+    display: none;
+  }
+  body:has(.workout-form) {
+    --bottom: 0px;
+  }
+}
+@media (max-width: 480px) {
+  .heading button > span:last-child:not(:only-child),
+  .plan-count {
+    display: none;
+  }
+  .heading button {
+    padding: 8px;
+  }
+  .workout-form fieldset button {
+    padding-inline: 4px;
+  }
+  .set-controls {
+    flex-wrap: wrap;
+  }
+  .set-controls label {
+    font-size: 11px;
+  }
+  .set-controls select {
+    padding-inline: 5px;
+  }
+}
+@media (min-width: 640px) {
+  .library-tools,
+  .workout-form fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workout-form fieldset > :is(.stepper, label) {
+    grid-column: auto;
+  }
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rhythm {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 880px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .columns.planning {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .calendar-toggle {
+    display: none;
+  }
+  .calendar:not(.expanded) {
+    display: block;
+  }
+}
